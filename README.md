@@ -2,17 +2,19 @@
 
 Folder ini berisi seluruh pipeline final project dalam bentuk yang bisa dibaca dan dijalankan ulang: data, 8 notebook beserta penjelasannya, dan semua hasil. Model utamanya ST-MARS (Xu dkk., 2013) dengan dua pengembangan, yaitu Conformalized ST-MARS dengan ACP untuk interval prediksi dan Hybrid ST-MARS + Residual LightGBM. Pembandingnya SETAR-Tree/Forest, LightGBM + SHAP, dan ST-KAN.
 
-Ringkasan angka dan jawaban RQ1 sampai RQ4 ada di `RINGKASAN_HASIL.md`. Baca berkas itu dulu kalau waktunya sedikit.
+Ringkasan angka dan jawaban RQ1 sampai RQ4 ada di `RINGKASAN_HASIL.md`. Baca berkas itu dulu kalau waktunya sedikit. Perbaikan Gelombang 1 dari laporan audit (ACP ternormalisasi, audit MERRA-2 vs CHIRPS, ablation kontrol, uji Terasvirta/BDS, rumus DM, dan rujukan) dirangkum di bagian akhir berkas itu.
 
 ## Struktur folder
 
 ```
-FP_STMARS_Jawa_Bahan_Diskusi/
+FP_STMARS_Jawa/
 ├── README.md                  ← berkas ini
 ├── RINGKASAN_HASIL.md         ← hasil akhir, metode terpilih, penyimpangan dari Plan/PRD
 ├── requirements.txt           ← paket Python (dipasang di venv)
 ├── dokumen/                   ← Plan (judul, RQ, metode, rujukan) dan PRD (spesifikasi notebook)
 ├── data_mentah/               ← rainfall_jawa_grid_2000_2025.csv: 44 grid MERRA-2 × 312 bulan
+│                                 chirps_jawa_grid_2000_2025.csv: CHIRPS per sel, hanya untuk audit di NB 00
+├── scripts/                   ← 04_unduh_chirps_jawa.py: mengunduh ulang CSV CHIRPS (perlu internet dan rasterio)
 ├── data_peta/                 ← garis pantai Natural Earth untuk peta
 ├── data_fitur/                ← keluaran NB 00: fitur spasio-temporal dan matriks bobot W
 ├── notebooks/                 ← 8 notebook + MD pendamping + metrik.py
@@ -51,14 +53,14 @@ Setiap notebook `NN_*.ipynb` hanya berisi kode. Penjelasannya ada di `NN_*.md` d
 
 | NB | Bahasa | Isi | Pertanyaan yang dijawab |
 |---|---|---|---|
-| 00 | Python | Fitur lag waktu, spatial lag, indeks iklim, matriks W, uji *leakage*, Moran's I | Apakah ada autokorelasi spasial yang perlu dimodelkan? |
+| 00 | Python | Fitur lag waktu, spatial lag, indeks iklim, matriks W, uji *leakage*, Moran's I, audit pergeseran 2015 MERRA-2 vs CHIRPS | Apakah ada autokorelasi spasial yang perlu dimodelkan? Apakah datanya homogen? |
 | 01 | Python | Klimatologi, Seasonal Naive, ST-Ridge | Berapa batas bawah yang harus dikalahkan? |
-| 02 | R | Ablasi MARS-T → MARS-TM → MARS-TMC → ST-MARS, knot dan *hinge* | RQ1: apakah komponen spasial menambah akurasi? RQ4: di mana knot ENSO? |
+| 02 | R | Uji Terasvirta/BDS, ablasi MARS-T → MARS-TM → MARS-TMC → ST-MARS (utama dan kontrol target `anom`), knot dan *hinge*, sensitivitas 2015 | RQ1: apakah komponen spasial menambah akurasi? RQ4: di mana knot ENSO? |
 | 03 | R | SETAR-Tree dan SETAR-Forest | RQ2: rezim tegas vs *hinge* kontinu |
 | 04 | Python | LightGBM + TreeSHAP | RQ2 dan RQ4: model pohon modern dan tafsirannya |
 | 05 | Python | Hybrid ST-MARS + Residual LightGBM | Apakah residual ST-MARS masih menyimpan pola? |
 | 06 | Python | ST-KAN (B-spline terpelajari, PyTorch) | RQ2 dan RQ4: *spline* adaptif vs *hinge* |
-| 07 | Python | Split conformal vs ACP 90%, uji Diebold-Mariano, periode El Niño, peta | RQ3 dan tabel akhir |
+| 07 | Python | Split conformal, ACP, dan ACP ternormalisasi per grid 90%, uji Diebold-Mariano, periode El Niño, peta | RQ3 dan tabel akhir |
 
 `notebooks/metrik.py` adalah modul metrik bersama: RMSE, MAE, R², *Skill Score*, Recall dan F1 untuk bulan kering (P15) dan basah (P85), serta Residual Moran's I. Notebook R memanggilnya lewat baris perintah, jadi semua model dinilai dengan kode yang sama.
 
@@ -91,10 +93,12 @@ python -m ipykernel install --user --name fp-adl --display-name "Python (fp-adl)
 Di R, sekali saja:
 
 ```r
-install.packages(c("earth", "setartree", "IRkernel"))
+install.packages(c("earth", "setartree", "tseries", "IRkernel"))
 IRkernel::installspec()
 ```
 
 Buka notebook dengan Jupyter atau VS Code. Notebook Python memakai kernel `Python (fp-adl)`, sedangkan NB 02 dan 03 memakai kernel R. Notebook R memanggil `.venv/Scripts/python.exe` untuk menghitung metrik, jadi venv harus ada di folder ini. Jalur itu khusus Windows; di macOS atau Linux, ubah `PY` di sel Setup menjadi `.venv/bin/python`.
 
-Perkiraan waktu di laptop biasa: NB 03 sekitar 20 sampai 30 menit, NB 06 sekitar 10 menit, NB 07 sekitar 1 menit, dan notebook lain di bawah 5 menit.
+Perkiraan waktu di laptop biasa: NB 03 sekitar 20 sampai 30 menit, NB 06 sekitar 10 menit, NB 02 dan NB 07 sekitar 5 menit, dan notebook lain di bawah 5 menit.
+
+NB 00 membaca CHIRPS dari `data_mentah/chirps_jawa_grid_2000_2025.csv`, jadi tidak perlu internet. Skrip `scripts/04_unduh_chirps_jawa.py` hanya diperlukan bila CSV itu ingin diunduh ulang (sekitar 5 menit, butuh paket `rasterio` yang sudah tercantum di `requirements.txt`).

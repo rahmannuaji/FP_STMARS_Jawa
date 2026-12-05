@@ -32,7 +32,7 @@ Ramalan bulan ini sama dengan bulan yang sama tahun lalu. Model ini menangkap mu
 
 $$\hat{y}_{i,t} = \beta_0 + \mathbf{x}_{i,t-1}^\top \boldsymbol{\beta}, \qquad \hat{\boldsymbol{\beta}} = \arg\min_{\boldsymbol{\beta}} \sum_{i,t} \left(y_{i,t} - \beta_0 - \mathbf{x}_{i,t-1}^\top \boldsymbol{\beta}\right)^2 + \alpha \lVert \boldsymbol{\beta} \rVert_2^2.$$
 
-Vektor $\mathbf{x}_{i,t-1}$ berisi 28 prediktor dari NB 00, termasuk `clim_train`. Prediktor distandarkan dengan rata-rata dan simpangan baku `train`. Solusi bentuk tertutupnya $\hat{\boldsymbol{\beta}} = (X^\top X + \alpha I)^{-1} X^\top y$; untuk $\alpha = 0$ hasilnya sama dengan OLS. Penalti $L_2$ menstabilkan koefisien ketika prediktor saling berkorelasi, misalnya tiga versi spatial lag dan tiga lag Niño 3.4. `[RUJUKAN DIPERLUKAN: Hoerl dan Kennard (1970), verifikasi]`
+Vektor $\mathbf{x}_{i,t-1}$ berisi 28 prediktor dari NB 00, termasuk `clim_train`. Prediktor distandarkan dengan rata-rata dan simpangan baku `train`. Solusi bentuk tertutupnya $\hat{\boldsymbol{\beta}} = (X^\top X + \alpha I)^{-1} X^\top y$; untuk $\alpha = 0$ hasilnya sama dengan OLS. Penalti $L_2$ menstabilkan koefisien ketika prediktor saling berkorelasi, misalnya tiga versi spatial lag dan tiga lag Niño 3.4 (Hoerl dan Kennard, 1970).
 
 Nilai $\alpha$ dipilih dari 25 titik log antara $10^{-2}$ dan $10^{4}$ berdasarkan RMSE `val`, bersama pilihan target: curah hujan asli (`raw`) atau anomali terhadap klimatologi train ($y_{i,t} - \bar{y}^{\text{train}}_{i,m}$, `anom`). Target anomali dikembalikan ke mm dengan menambahkan klimatologi sebelum dievaluasi. Pilihan target yang sama dipakai di NB 02 agar ST-Ridge dan ST-MARS dibandingkan secara adil. Model final dilatih ulang di `train` saja. Dengan cara ini residual `val` tetap *out-of-sample*, dan NB 07 membutuhkannya untuk kalibrasi interval ACP.
 
@@ -105,3 +105,7 @@ Grafik `nb01_ridge_residual_nonlinear.png` menunjukkan rata-rata residual per de
 - `RH2M_lag1`: residual relatif datar di kedua split, kecuali desil terendah dan tertinggi.
 
 Kesimpulan untuk RQ1: model linear global menyisakan pola nonlinear pada `y_lag1` dan pola spasial pada residual. Keduanya menjadi alasan empiris untuk mencoba ST-MARS di NB 02.
+
+## Rujukan
+
+- Hoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics, 12*(1), 55–67. https://doi.org/10.2307/1267351

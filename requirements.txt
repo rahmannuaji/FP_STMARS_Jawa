@@ -8,3 +8,4 @@ scikit-learn
 lightgbm
 shap
 torch  # CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
+rasterio  # hanya untuk scripts/04_unduh_chirps_jawa.py (audit CHIRPS); notebook cukup membaca CSV hasilnya

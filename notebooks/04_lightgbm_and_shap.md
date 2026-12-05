@@ -21,7 +21,7 @@ NB 04 menguji apakah model *machine learning* berbasis pohon yang fleksibel meng
 
 $$\hat{y}^{(b)} = \hat{y}^{(b-1)} + \eta\, f_b(\mathbf{x}), \qquad f_b = \arg\min_f \sum_i \left(r_i^{(b-1)} - f(\mathbf{x}_i)\right)^2,$$
 
-dengan $r^{(b-1)} = y - \hat{y}^{(b-1)}$ residual pohon-pohon sebelumnya (untuk rugi kuadrat) dan $\eta$ laju belajar. LightGBM mempercepatnya dengan histogram (nilai fitur dikelompokkan ke *bin* sebelum mencari titik belah) dan menumbuhkan pohon per daun (*leaf-wise*): daun dengan penurunan rugi terbesar dibelah lebih dulu. `[RUJUKAN DIPERLUKAN: Ke dkk. (2017), NeurIPS, verifikasi]`
+dengan $r^{(b-1)} = y - \hat{y}^{(b-1)}$ residual pohon-pohon sebelumnya (untuk rugi kuadrat) dan $\eta$ laju belajar. LightGBM mempercepatnya dengan histogram (nilai fitur dikelompokkan ke *bin* sebelum mencari titik belah) dan menumbuhkan pohon per daun (*leaf-wise*): daun dengan penurunan rugi terbesar dibelah lebih dulu (Ke dkk., 2017).
 
 Hiperparameter yang dituning:
 
@@ -38,7 +38,7 @@ Nilai Shapley membagi prediksi satu observasi menjadi kontribusi tiap fitur:
 
 $$\hat{f}(\mathbf{x}) = \phi_0 + \sum_{j=1}^{p} \phi_j(\mathbf{x}), \qquad \phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!\,(p - |S| - 1)!}{p!} \left[f_{S \cup \{j\}}(\mathbf{x}) - f_S(\mathbf{x})\right],$$
 
-dengan $\phi_0$ rata-rata prediksi dan $f_S$ prediksi bila hanya fitur dalam $S$ yang diketahui (Lundberg dan Lee, 2017). TreeSHAP menghitung $\phi_j$ secara eksak untuk model pohon dalam waktu polinomial. `[RUJUKAN DIPERLUKAN: Lundberg dkk. (2020), Nature Machine Intelligence, untuk TreeSHAP]` Notebook memeriksa sifat aditivitas ini: $\phi_0 + \sum_j \phi_j$ harus sama dengan prediksi model untuk setiap baris test.
+dengan $\phi_0$ rata-rata prediksi dan $f_S$ prediksi bila hanya fitur dalam $S$ yang diketahui (Lundberg dan Lee, 2017). TreeSHAP menghitung $\phi_j$ secara eksak untuk model pohon dalam waktu polinomial (Lundberg dkk., 2020). Notebook memeriksa sifat aditivitas ini: $\phi_0 + \sum_j \phi_j$ harus sama dengan prediksi model untuk setiap baris test.
 
 ### 2.3 Asumsi dan keterbatasan
 
@@ -87,3 +87,9 @@ Grafik `nb04_shap_dependence.png`:
 - `nino34_lag1`: kontribusi −5 sampai +10 mm saat Niño 3.4 di bawah −0,3, memuncak +10 sampai +20 mm tepat di atas −0,3, turun bertahap sampai sekitar 1, lalu jatuh ke −30 sampai −50 mm saat Niño 3.4 di atas 1,2. Titik balik dari naik ke turun berada di sekitar knot ST-MARS (−0,31). Dua model yang sangat berbeda menemukan ambang yang sama, meskipun LightGBM menambahkan tangga besar kedua di sekitar 1,2 yang tidak ada di ST-MARS.
 - `dmi_lag1`: kontribusi datar di tengah rentang, dengan lonjakan +20 sampai +60 mm pada DMI −0,45 dan −30 sampai −40 mm pada DMI 0,95. Kedua lonjakan berada di ujung rentang dan masing-masing hanya didukung satu atau dua bulan peristiwa IOD. Ini gejala yang sama dengan knot ekor MARS sebelum `endspan` dinaikkan (NB 02 §2.5), jadi efek DMI ini sebaiknya tidak ditafsirkan sebagai hubungan fisis yang kuat.
 - `S_queen_lag1`: hampir datar dengan kontribusi kecil (−6 sampai +8 mm). Bentuknya naik bertahap dengan tangga di sekitar 400 mm.
+
+## Rujukan
+
+- Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems, 30*, 3146–3154.
+- Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. *Advances in Neural Information Processing Systems, 30*, 4765–4774.
+- Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., Prutkin, J. M., Nair, B., Katz, R., Himmelfarb, J., Bansal, N., & Lee, S.-I. (2020). From local explanations to global understanding with explainable AI for trees. *Nature Machine Intelligence, 2*(1), 56–67. https://doi.org/10.1038/s42256-019-0138-9

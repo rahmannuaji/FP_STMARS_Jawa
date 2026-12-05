@@ -21,7 +21,7 @@ Setiap fungsi kontinu $f: [0,1]^n \to \mathbb{R}$ dapat ditulis sebagai komposis
 
 $$f(\mathbf{x}) = \sum_{q=1}^{2n+1} \Phi_q\!\left(\sum_{p=1}^{n} \phi_{q,p}(x_p)\right).$$
 
-KAN (Liu dkk., 2024) memakai bentuk ini sebagai arsitektur jaringan. MLP memasang bobot skalar di sambungan dan aktivasi tetap di simpul, sedangkan KAN memasang fungsi satu variabel yang dapat dipelajari di setiap sambungan, lalu simpul cukup menjumlahkan. `[RUJUKAN DIPERLUKAN: Liu, Z. dkk. (2024), KAN: Kolmogorov-Arnold Networks, arXiv:2404.19756, verifikasi]`
+KAN (Liu dkk., 2024) memakai bentuk ini sebagai arsitektur jaringan. MLP memasang bobot skalar di sambungan dan aktivasi tetap di simpul, sedangkan KAN memasang fungsi satu variabel yang dapat dipelajari di setiap sambungan, lalu simpul cukup menjumlahkan.
 
 ### 2.2 Lapisan KAN
 
@@ -98,3 +98,7 @@ Kedua gambar memakai rentang nilai train (minimum sampai maksimum). Garis merah 
 - `dmi_lag1`: berombak di tengah rentang (194 sampai 220 mm), lalu turun tajam di atas 0,5 sampai sekitar 125 mm pada DMI 0,97. Penurunan tajam di ujung ini didukung sedikit bulan IOD positif kuat, sama seperti tangga SHAP di NB 04.
 - `y_lag1`: naik cepat dari 0 ke sekitar 150 mm lalu mendatar, mirip knot ST-MARS di 118,7 mm. Gelombang di atas 400 mm kemungkinan derau.
 - `S_queen_lag1`: tidak monoton. Naik sampai sekitar 80 mm, turun sampai sekitar 560 mm, lalu naik lagi. Bentuk ini sulit dijelaskan secara fisis. Penyebabnya, `S_queen_lag1` sangat berkorelasi dengan `y_lag1` dan spatial lag lain, sedangkan efek parsial menahan fitur-fitur itu di rata-rata, kombinasi yang jarang terjadi di data. Kurva spatial lag dari ST-KAN sebaiknya tidak ditafsirkan.
+
+## Rujukan
+
+- Liu, Z., Wang, Y., Vaidya, S., Ruehle, F., Halverson, J., Soljačić, M., Hou, T. Y., & Tegmark, M. (2024). KAN: Kolmogorov-Arnold networks. *arXiv:2404.19756*. Diterima di ICLR 2025. https://arxiv.org/abs/2404.19756

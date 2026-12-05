@@ -1,0 +1,5 @@
+"model_name","set","degree","span","nprune","val_rmse","test_rmse","tf_utama","test_rmse_utama","fitur_baru_terpilih","delta_test_vs_tahap_sebelumnya","dm_stat_vs_tahap_sebelumnya","dm_p_vs_tahap_sebelumnya"
+"MARS-T","mars_t",2,0,14,108.1619991792,103.977845642995,"anom",103.977845642995,"y_lag1 y_lag2 y_lag12 y_roll3_mean sin_m cos_m clim_train",NA,NA,NA
+"MARS-TM","mars_tm",1,528,20,104.744668444145,99.6328083800648,"anom",99.6328083800648,"T2M_lag1 RH2M_lag1 PS_lag1 u_wind_lag1",-4.34503726293006,1.64998750420532,0.107892917192686
+"MARS-TMC","mars_tmc",1,528,19,107.026930460732,99.1208228808543,"raw",97.3425310875224,"nino34_lag1 nino34_lag3",-0.511985499210496,0.501995473276373,0.618814275796162
+"ST-MARS","st_mars.queen",1,528,18,105.470305778891,97.1286469272974,"anom",97.1286469272974,"elevation_m",-1.99217595355692,2.34305829206806,0.0249372901323845
