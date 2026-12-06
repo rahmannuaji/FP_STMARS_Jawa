@@ -1,0 +1,5 @@
+variant,nprune,val_rmse,test_rmse,test_rmse_J09_J13_J16,test_rmse_other_41,test_bias_J09_J13_J16,post2015_selected
+"main: train 2001–2019, climatology 2000–2019",18,105.47,97.129,155.482,91.408,42.05,False
++ post-2015 dummy,18,105.47,97.129,155.482,91.408,42.05,False
+train 2015–2019 only,6,98.904,100.27,148.639,95.776,29.215,False
+climatology from 2015–2019,39,107.574,101.958,155.836,96.846,22.753,False

@@ -10,18 +10,21 @@ Ringkasan angka dan jawaban RQ1 sampai RQ4 ada di `RINGKASAN_HASIL.md`. Baca ber
 FP_STMARS_Jawa/
 ├── README.md                  ← berkas ini
 ├── RINGKASAN_HASIL.md         ← hasil akhir, metode terpilih, penyimpangan dari Plan/PRD
+├── Paper_Structure_IEEE_Access.md ← rancangan paper; §4 memetakan tiap tabel/gambar paper ke berkas dan kodenya
 ├── requirements.txt           ← paket Python (dipasang di venv)
 ├── dokumen/                   ← Plan (judul, RQ, metode, rujukan) dan PRD (spesifikasi notebook)
 ├── data_mentah/               ← rainfall_jawa_grid_2000_2025.csv: 44 grid MERRA-2 × 312 bulan
 │                                 chirps_jawa_grid_2000_2025.csv: CHIRPS per sel, hanya untuk audit di NB 00
 ├── scripts/                   ← 04_unduh_chirps_jawa.py: mengunduh ulang CSV CHIRPS (perlu internet dan rasterio)
+│                                 05_paper_r_extras.R, 06_paper_figures_tables.py: keluaran paper (lihat "Keluaran paper")
 ├── data_peta/                 ← garis pantai Natural Earth untuk peta
 ├── data_fitur/                ← keluaran NB 00: fitur spasio-temporal dan matriks bobot W
 ├── notebooks/                 ← 8 notebook + MD pendamping + metrik.py
 └── results/
     ├── predictions/           ← pred_<model>.csv (13.200 baris per model) + interval conformal
     ├── tables/                ← metrics_<model>.csv, hasil tuning, knot, SHAP, tabel akhir
-    └── figures/               ← semua gambar, berawalan nbNN_
+    ├── figures/               ← gambar notebook, berawalan nbNN_ (untuk diskusi, bukan untuk paper)
+    └── paper/                 ← gambar (PNG 600 DPI + PDF) dan tabel berbahasa Inggris untuk naskah IEEE Access
 ```
 
 ## Alur data
@@ -102,3 +105,14 @@ Buka notebook dengan Jupyter atau VS Code. Notebook Python memakai kernel `Pytho
 Perkiraan waktu di laptop biasa: NB 03 sekitar 20 sampai 30 menit, NB 06 sekitar 10 menit, NB 02 dan NB 07 sekitar 5 menit, dan notebook lain di bawah 5 menit.
 
 NB 00 membaca CHIRPS dari `data_mentah/chirps_jawa_grid_2000_2025.csv`, jadi tidak perlu internet. Skrip `scripts/04_unduh_chirps_jawa.py` hanya diperlukan bila CSV itu ingin diunduh ulang (sekitar 5 menit, butuh paket `rasterio` yang sudah tercantum di `requirements.txt`).
+
+## Keluaran paper
+
+`results/paper/` berisi 7 gambar dan 18 tabel untuk naskah IEEE Access. Semuanya sudah jadi, jadi skrip di bawah hanya perlu dijalankan bila hasil notebook berubah. Jalankan dari folder ini setelah NB 00 sampai NB 07:
+
+```powershell
+Rscript scripts/05_paper_r_extras.R                          # ±5 menit
+.\.venv\Scripts\python.exe scripts/06_paper_figures_tables.py # ±1 menit
+```
+
+Skrip R melatih ulang model MARS dan SETAR dengan konfigurasi terbaik dari CSV *tuning* untuk mengukur waktu *fit*, lalu menguji ST-MARS dengan *spatial lag* anomali. Skrip Python membuat semua gambar dan tabel, termasuk analisis baru: statistik deskriptif, VIF, diagnostik residual, uji Kupiec/Christoffersen, koreksi BH untuk DM, dan kompleksitas model. Angka yang dihitung ulang dicek dengan `assert` terhadap keluaran notebook, sehingga skrip berhenti bila ada yang tidak cocok. Daftar tabel/gambar, usulan *caption*, dan temuan tiap analisis ada di `Paper_Structure_IEEE_Access.md` §4.

@@ -1,0 +1,13 @@
+feature,mean_abs_shap
+clim_train,57.18
+cos_m,17.76
+S_idw_lag1,16.95
+y_lag1,11.99
+y_lag12,11.98
+nino34_lag1,10.88
+S_knn4_lag1,9.39
+dmi_lag3,9.27
+nino34_lag2,7.0
+dmi_lag1,5.93
+dmi_lag2,5.55
+nino34_lag3,4.54

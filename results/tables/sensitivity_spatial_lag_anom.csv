@@ -1,0 +1,4 @@
+"variant","nprune","val_rmse","test_rmse","spatial_terms_selected","dm_stat_vs_main","dm_p_vs_main","cor_with_anom_target_train"
+"main: S_queen_lag1, S_queen_lag2",18,105.470305778891,97.1286469272974,"",NA,NA,0.226016040373928
+"replace S_queen lags by S_queen_anom_lag1",13,106.06249874523,99.65893714215,"S_queen_anom_lag1",-1.79431475555813,0.0814050443917329,0.340013620134436
+"add S_queen_anom_lag1",5,111.892005863787,103.226981810052,"S_queen_lag1 S_queen_anom_lag1",-2.78838305964172,0.00850767468660521,0.340013620134436

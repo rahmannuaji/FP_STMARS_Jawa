@@ -1,0 +1,4 @@
+variant,nprune,val_rmse,test_rmse,spatial_terms_selected,dm_stat_vs_main,dm_p_vs_main,cor_with_anom_target_train
+"main: S_queen_lag1, S_queen_lag2",18,105.47,97.129,,,,0.226
+replace S_queen lags by S_queen_anom_lag1,13,106.062,99.659,S_queen_anom_lag1,-1.794,0.081,0.34
+add S_queen_anom_lag1,5,111.892,103.227,S_queen_lag1 S_queen_anom_lag1,-2.788,0.009,0.34

@@ -1,0 +1,7 @@
+test,series,reject_raw_p,reject_bh,n_cells,median_p
+Teräsvirta LM,anomaly,22,6,44,0.05
+Teräsvirta LM,season-standardized anomaly,12,6,44,0.157
+BDS m=2,anomaly,30,29,44,0.006
+BDS m=2,season-standardized anomaly,24,21,44,0.029
+BDS m=3,anomaly,31,30,44,0.001
+BDS m=3,season-standardized anomaly,31,28,44,0.006

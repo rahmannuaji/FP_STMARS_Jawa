@@ -1,0 +1,13 @@
+model,language,fit_seconds,complexity,complexity_unit,configuration,test_rmse
+Climatology,Python,0.0,528,cell-month means,train 2000–2019 mean,109.49
+Seasonal Naive,Python,0.0,0,none,y_{t-12},143.54
+ST-Ridge,Python,0.02,29,coefficients,"target=raw, alpha=0.01",97.84
+MARS-T,R,0.55,14,basis functions (incl. intercept),"degree=2, target=anom, span=0, nprune=14",103.98
+MARS-TM,R,0.2,20,basis functions (incl. intercept),"degree=1, target=anom, span=528, nprune=20",99.63
+MARS-TMC,R,0.28,20,basis functions (incl. intercept),"degree=1, target=raw, span=528, nprune=20",97.34
+ST-MARS,R,0.25,18,basis functions (incl. intercept),"degree=1, target=anom, span=528, nprune=18",97.13
+SETAR-Tree,R,0.62,1,leaves (OLS on 26 predictors each),"stop=both, depth=2, target=raw",98.86
+SETAR-Forest,R,26.38,76,leaves over 10 trees,"10 bagged trees, depth=1000, target=anom, median",98.25
+LightGBM,Python,0.67,1036,leaves (trees x leaves),"148 trees, 7 leaves, lr=0.1",103.14
+Hybrid ST-MARS+LGBM,Python,0.43,658,ST-MARS terms + LGBM leaves (upper bound),"ST-MARS + 80 trees, depth 3",97.84
+ST-KAN,Python,40.0,2784,trainable parameters,"[28, 8, 1], G=8, k=3, lr=0.01",101.43
