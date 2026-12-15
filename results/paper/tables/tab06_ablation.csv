@@ -1,5 +1,0 @@
-model,added_block,main_target,main_degree,main_span,main_val_rmse,main_test_rmse,anom_val_rmse,anom_test_rmse,anom_delta_test,anom_dm_stat,anom_dm_p,new_selected_features
-MARS-T,temporal + seasonal,anom,2,0,108.162,103.978,108.162,103.978,,,,y_lag1 y_lag2 y_lag12 y_roll3_mean sin_m cos_m clim_train
-MARS-TM,+ local meteorology,anom,1,528,104.745,99.633,104.745,99.633,-4.345,1.65,0.108,T2M_lag1 RH2M_lag1 PS_lag1 u_wind_lag1
-MARS-TMC,+ climate indices,raw,1,528,106.62,97.343,107.027,99.121,-0.512,0.502,0.619,nino34_lag1 nino34_lag3
-ST-MARS,+ spatial lag (Queen) + static,anom,1,528,105.47,97.129,105.47,97.129,-1.992,2.343,0.025,elevation_m

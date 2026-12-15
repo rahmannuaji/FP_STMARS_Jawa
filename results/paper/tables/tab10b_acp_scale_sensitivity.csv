@@ -1,6 +1,0 @@
-normalization_scale,picp,mpiw,winkler,picp_cell_min,picp_cell_max,picp_cell_sd,picp_J09_J13_J16
-none (global ACP),0.898,268.153,414.314,0.722,0.972,0.056,0.75
-SD of train rainfall per cell (main),0.899,267.796,410.995,0.833,0.972,0.041,0.843
-SD of train residual per cell,0.898,272.575,410.078,0.806,0.972,0.042,0.861
-val RMSE per cell,0.895,278.594,405.602,0.806,0.972,0.041,0.935
-SD of train rainfall per cell x month,0.888,265.035,420.108,0.806,0.972,0.042,0.833
