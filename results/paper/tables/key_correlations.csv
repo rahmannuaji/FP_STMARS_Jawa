@@ -1,0 +1,11 @@
+variable_1,variable_2,pearson_r
+y_lag1,S_queen_lag1,0.977
+y_lag1,S_knn4_lag1,0.978
+S_queen_lag1,S_knn4_lag1,0.998
+S_queen_lag1,S_idw_lag1,0.972
+nino34_lag1,nino34_lag2,0.944
+nino34_lag1,nino34_lag3,0.844
+elevation_m,PS_lag1,-0.999
+elevation_m,T2M_lag1,-0.801
+y_lag1,y_roll3_mean,0.812
+clim_train,y_lag12,0.779

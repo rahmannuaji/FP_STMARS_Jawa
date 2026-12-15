@@ -1,7 +1,7 @@
-# Paper extras from R models (run from project root: Rscript scripts/05_paper_r_extras.R)
-# 1) wall-clock refit time + complexity of the final MARS/SETAR models (configs re-read from NB 02-03 tuning CSVs)
+# Paper extras from R models (run from project root: Rscript scripts/paper_runtime_sensitivity.R)
+# 1) wall-clock refit time + complexity of the final MARS models (configs re-read from the st_mars tuning CSV)
 # 2) ST-MARS sensitivity: spatial lag of anomalies S_queen_anom_lag1 = W (y_{t-1} - clim)
-suppressPackageStartupMessages({library(earth); library(setartree)})
+suppressPackageStartupMessages({library(earth)})
 set.seed(42)
 TAB <- "results/tables"
 feat <- read.csv("data_fitur/dataset_st_features.csv")
@@ -10,7 +10,7 @@ y <- feat$precip_mm_month; cl <- feat$clim_train
 rmse <- function(a, b) sqrt(mean((a - b)^2))
 TF <- list(raw = list(f = function(y, c) y, inv = function(z, c) z), sqrt = list(f = function(y, c) sqrt(y), inv = function(z, c) pmax(z, 0)^2),
            log1p = list(f = function(y, c) log1p(y), inv = function(z, c) expm1(z)), anom = list(f = function(y, c) y - c, inv = function(z, c) z + c))
-# Feature sets identical to NB 02
+# Feature sets identical to st_mars notebook
 T_ <- c("y_lag1", "y_lag2", "y_lag3", "y_lag12", "y_roll3_mean", "y_roll3_std", "sin_m", "cos_m", "clim_train")
 M_ <- c("T2M_lag1", "RH2M_lag1", "PS_lag1", "WS10M_lag1", "u_wind_lag1", "v_wind_lag1")
 C_ <- c(paste0("nino34_lag", 1:3), paste0("dmi_lag", 1:3))
@@ -26,24 +26,12 @@ fit_mars <- function(b, x = feat) earth(x[tr, SETS[[b$set]]], TF[[b$tf]]$f(y[tr]
 rt <- do.call(rbind, lapply(names(NAMES), function(s) {
   b <- best[s, ]; sec <- system.time(f <- fit_mars(b))[["elapsed"]]
   p <- pmax(TF[[b$tf]]$inv(as.vector(predict(f, feat[, SETS[[b$set]]])), cl), 0)
-  # Refit must reproduce the NB 02 validation RMSE
+  # Refit must reproduce the st_mars notebook validation RMSE
   stopifnot(abs(rmse(p[va], y[va]) - b$val_rmse) < 1e-6)
   data.frame(slug = s, fit_seconds = sec, complexity = length(f$selected.terms), complexity_unit = "basis functions (incl. intercept)",
              n_candidate_terms = nrow(f$dirs), config = sprintf("degree=%d, target=%s, span=%d, nprune=%d", b$degree, b$tf, b$span, b$nprune))
 }))
 
-# SETAR configs from NB 03: tree = both/depth 2/raw, forest = 10 bagged trees, deepest, anom, median aggregation
-V <- c(T_, M_, C_, "S_queen_lag1", "S_queen_lag2", STAT)
-st <- read.csv(file.path(TAB, "tuning_setar.csv")); bt <- st[st$model == "SETAR-Tree", ][1, ]; bf <- st[st$model == "SETAR-Forest", ][which.min(st$val_rmse[st$model == "SETAR-Forest"]), ]
-sec <- system.time(m <- setartree(feat[tr, V], label = TF[[bt$tf]]$f(y[tr], cl[tr]), stopping_criteria = bt$crit, depth = bt$depth, verbose = 0))[["elapsed"]]
-rt <- rbind(rt, data.frame(slug = "setar_tree", fit_seconds = sec, complexity = m$num_leaves, complexity_unit = "leaves (OLS on 26 predictors each)", n_candidate_terms = NA,
-                           config = sprintf("stop=%s, depth=%d, target=%s", bt$crit, bt$depth, bt$tf)))
-set.seed(42)
-sec <- system.time(fo <- setarforest(feat[tr, V], label = TF[[bf$tf]]$f(y[tr], cl[tr]), bagging_freq = 10, depth = bf$depth, num_cores = 1, verbose = 0))[["elapsed"]]
-pf <- pmax(TF[[bf$tf]]$inv(apply(sapply(fo$trees, function(t) forecast(t, feat[, V])$predictions), 1, median), cl), 0)
-stopifnot(abs(rmse(pf[va], y[va]) - bf$val_rmse) < 1e-6)
-rt <- rbind(rt, data.frame(slug = "setar_forest", fit_seconds = sec, complexity = sum(sapply(fo$trees, `[[`, "num_leaves")), complexity_unit = "leaves over 10 trees",
-                           n_candidate_terms = NA, config = sprintf("10 bagged trees, depth=%d, target=%s, median", bf$depth, bf$tf)))
 write.csv(rt, file.path(TAB, "paper_runtime_r.csv"), row.names = FALSE)
 print(rt)
 
@@ -61,7 +49,7 @@ b <- best["st_mars", ]; base <- SETS[[b$set]]
 main <- read.csv("results/predictions/pred_st_mars.csv")$y_pred
 dm <- function(p0, p1) { d <- tapply((y[te] - p0[te])^2 - (y[te] - p1[te])^2, feat$date[te], mean); s <- mean(d) / sqrt(var(d) / length(d)); c(s, 2 * pt(-abs(s), length(d) - 1)) }
 variant <- function(name, vars) {
-  # Same ST-MARS config; nprune re-selected on val as in NB 02 sensitivity
+  # Same ST-MARS config; nprune re-selected on val as in st_mars notebook sensitivity
   f <- earth(feat[tr, vars], TF[[b$tf]]$f(y[tr], cl[tr]), degree = b$degree, nk = 101, minspan = b$span, endspan = b$span, keepxy = TRUE)
   ks <- lapply(2:nrow(f$prune.terms), function(k) update(f, nprune = k))
   P <- sapply(ks, function(fk) pmax(TF[[b$tf]]$inv(as.vector(predict(fk, feat[, vars])), cl), 0))

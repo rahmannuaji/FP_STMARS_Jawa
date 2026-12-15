@@ -1,0 +1,4 @@
+W,mean_monthly_I,mean_August_I,I_26yr_climatology,p_26yr,I_August_climatology,p_August,share_months_I_positive
+Queen,0.7041,0.7511,0.7324,0.0001,0.904,0.0001,0.9968
+kNN-4,0.7269,0.7579,0.7749,0.0001,0.9029,0.0001,0.9968
+IDW,0.2878,0.3328,0.3369,0.0001,0.4767,0.0001,0.9968

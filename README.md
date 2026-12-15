@@ -1,90 +1,49 @@
-# Bahan diskusi FP ADL: ST-MARS curah hujan bulanan Jawa
+# Conformalized ST-MARS for monthly rainfall in Java
 
-Folder ini berisi seluruh pipeline final project dalam bentuk yang bisa dibaca dan dijalankan ulang: data, 8 notebook beserta penjelasannya, dan semua hasil. Model utamanya ST-MARS (Xu dkk., 2013) dengan dua pengembangan, yaitu Conformalized ST-MARS dengan ACP untuk interval prediksi dan Hybrid ST-MARS + Residual LightGBM. Pembandingnya SETAR-Tree/Forest, LightGBM + SHAP, dan ST-KAN.
+Code, data and outputs for the paper "Conformalized Spatio-Temporal MARS for One-Month-Ahead Rainfall Forecasting in Java". The study forecasts monthly MERRA-2 rainfall for 44 grid cells over Java one month ahead with a spatio-temporal MARS model (ST-MARS) and wraps the forecasts in adaptive conformal prediction intervals, including a grid-normalized variant (ACP-n).
 
-Ringkasan angka dan jawaban RQ1 sampai RQ4 ada di `RINGKASAN_HASIL.md`. Baca berkas itu dulu kalau waktunya sedikit. Perbaikan Gelombang 1 dari laporan audit (ACP ternormalisasi, audit MERRA-2 vs CHIRPS, ablation kontrol, uji Terasvirta/BDS, rumus DM, dan rujukan) dirangkum di bagian akhir berkas itu.
+Every number, figure and table in the paper is produced by the notebooks and scripts in this repository. Figure 1 is the only drawing; it is made in draw.io and its source file is included.
 
-## Struktur folder
+## Layout
 
 ```
 FP_STMARS_Jawa/
-├── README.md                  ← berkas ini
-├── RINGKASAN_HASIL.md         ← hasil akhir, metode terpilih, penyimpangan dari Plan/PRD
-├── Paper_Structure_IEEE_Access.md ← rancangan paper; §4 memetakan tiap tabel/gambar paper ke berkas dan kodenya
-├── requirements.txt           ← paket Python (dipasang di venv)
-├── dokumen/                   ← Plan (judul, RQ, metode, rujukan) dan PRD (spesifikasi notebook)
-├── data_mentah/               ← rainfall_jawa_grid_2000_2025.csv: 44 grid MERRA-2 × 312 bulan
-│                                 chirps_jawa_grid_2000_2025.csv: CHIRPS per sel, hanya untuk audit di NB 00
-├── scripts/                   ← 04_unduh_chirps_jawa.py: mengunduh ulang CSV CHIRPS (perlu internet dan rasterio)
-│                                 05_paper_r_extras.R, 06_paper_figures_tables.py: keluaran paper (lihat "Keluaran paper")
-├── data_peta/                 ← garis pantai Natural Earth untuk peta
-├── data_fitur/                ← keluaran NB 00: fitur spasio-temporal dan matriks bobot W
-├── notebooks/                 ← 8 notebook + MD pendamping + metrik.py
-└── results/
-    ├── predictions/           ← pred_<model>.csv (13.200 baris per model) + interval conformal
-    ├── tables/                ← metrics_<model>.csv, hasil tuning, knot, SHAP, tabel akhir
-    ├── figures/               ← gambar notebook, berawalan nbNN_ (untuk diskusi, bukan untuk paper)
-    └── paper/                 ← gambar (PNG 600 DPI + PDF) dan tabel berbahasa Inggris untuk naskah IEEE Access
+├── data_mentah/      raw inputs: MERRA-2 rainfall, surface meteorology, Niño 3.4 and DMI for 44 cells (2000-2025),
+│                     CHIRPS v2.0 cell means (used only for the homogeneity check)
+├── data_peta/        Natural Earth 1:10m land polygons for the maps
+├── data_fitur/       features and spatial weight matrices written by data_preparation.ipynb
+├── notebooks/        the analysis, in run order below; metrik.py holds the shared metrics
+├── scripts/          paper_runtime_sensitivity.R, paper_figures_tables.py, download_chirps.py
+├── results/
+│   ├── predictions/  test-period forecasts per model and the conformal intervals
+│   ├── tables/       metrics, tuning grids, knots and diagnostics written by the notebooks
+│   ├── figures/      working figures from the notebooks (not used in the paper)
+│   └── paper/        figures (PNG 600 dpi + PDF) and tables used in the paper
+└── manuscript/       the manuscript in the IEEE Access Word template
 ```
 
-## Alur data
+## Design rules
 
-```
-data_mentah/rainfall_jawa_grid_2000_2025.csv
-        │
-        ▼
-NB 00  persiapan data ─────────► data_fitur/dataset_st_features.csv, W_queen/knn4/idw.csv,
-        │                         train_quantiles_per_grid.csv
-        ▼
-NB 01  baseline (Python)  ─┐
-NB 02  ST-MARS (R)         │
-NB 03  SETAR (R)           ├───► results/predictions/pred_<model>.csv
-NB 04  LightGBM (Python)   │     results/tables/metrics_<model>.csv
-NB 05  Hybrid (Python)     │     (metrik semuanya dihitung notebooks/metrik.py)
-NB 06  ST-KAN (Python)    ─┘
-        │
-        ▼
-NB 07  conformal + evaluasi akhir ─► results/tables/metrics_all_final.csv,
-                                     results/predictions/intervals_conformal_test.csv
-```
+- Chronological split: training 2001-2019, validation 2020-2022, test 2023-2025 (1,584 test points).
+- Predictors for month t use information up to month t-1 only. Climatology, the cell-wise SD and the P15/P85 thresholds come from 2000-2019.
+- Hyperparameters are chosen on validation. The test period is used once.
+- Seed 42. Forecasts are truncated at zero and scored in mm/month.
 
-Setiap notebook model hanya membaca `data_fitur/` dan hanya menulis ke `results/`. Notebook R dan Python bertukar data lewat berkas CSV. Karena itu notebook 01 sampai 06 bisa dijalankan dalam urutan apa pun setelah NB 00, dengan dua pengecualian: NB 05 membutuhkan `pred_st_mars.csv` dari NB 02, dan NB 07 membutuhkan semua prediksi.
+## Notebooks
 
-## Isi setiap notebook
+| Notebook | Language | What it does |
+|---|---|---|
+| `data_preparation.ipynb` | Python | Lags, rolling statistics, climate indices, spatial lags under three weight matrices, leakage test, Moran's I, MERRA-2 vs CHIRPS check |
+| `baselines.ipynb` | Python | Climatology, seasonal naive and ST-Ridge |
+| `st_mars.ipynb` | R | Teräsvirta and BDS tests, the MARS-T, MARS-TM, MARS-TMC and ST-MARS ablation, knots, 2015 sensitivity |
+| `lightgbm.ipynb` | Python | LightGBM with TreeSHAP |
+| `conformal_evaluation.ipynb` | Python | Gaussian, split conformal, ACP and ACP-n intervals; Kupiec and Christoffersen tests; DM tests; conditional coverage |
 
-Setiap notebook `NN_*.ipynb` hanya berisi kode. Penjelasannya ada di `NN_*.md` dengan nama yang sama: tujuan, teori dan persamaan, algoritma, dan panduan membaca output beserta angka hasilnya. Untuk belajar, buka MD dan notebook-nya berdampingan.
+`notebooks/metrik.py` computes RMSE, MAE, R², skill score, dry/wet recall and F1, and residual Moran's I. The R notebook calls it from the command line, so all models are scored by the same code.
 
-| NB | Bahasa | Isi | Pertanyaan yang dijawab |
-|---|---|---|---|
-| 00 | Python | Fitur lag waktu, spatial lag, indeks iklim, matriks W, uji *leakage*, Moran's I, audit pergeseran 2015 MERRA-2 vs CHIRPS | Apakah ada autokorelasi spasial yang perlu dimodelkan? Apakah datanya homogen? |
-| 01 | Python | Klimatologi, Seasonal Naive, ST-Ridge | Berapa batas bawah yang harus dikalahkan? |
-| 02 | R | Uji Terasvirta/BDS, ablasi MARS-T → MARS-TM → MARS-TMC → ST-MARS (utama dan kontrol target `anom`), knot dan *hinge*, sensitivitas 2015 | RQ1: apakah komponen spasial menambah akurasi? RQ4: di mana knot ENSO? |
-| 03 | R | SETAR-Tree dan SETAR-Forest | RQ2: rezim tegas vs *hinge* kontinu |
-| 04 | Python | LightGBM + TreeSHAP | RQ2 dan RQ4: model pohon modern dan tafsirannya |
-| 05 | Python | Hybrid ST-MARS + Residual LightGBM | Apakah residual ST-MARS masih menyimpan pola? |
-| 06 | Python | ST-KAN (B-spline terpelajari, PyTorch) | RQ2 dan RQ4: *spline* adaptif vs *hinge* |
-| 07 | Python | Split conformal, ACP, dan ACP ternormalisasi per grid 90%, uji Diebold-Mariano, periode El Niño, peta | RQ3 dan tabel akhir |
+## Running
 
-`notebooks/metrik.py` adalah modul metrik bersama: RMSE, MAE, R², *Skill Score*, Recall dan F1 untuk bulan kering (P15) dan basah (P85), serta Residual Moran's I. Notebook R memanggilnya lewat baris perintah, jadi semua model dinilai dengan kode yang sama.
-
-## Urutan membaca untuk diskusi
-
-1. `RINGKASAN_HASIL.md`: gambaran besar dan angka akhir.
-2. `notebooks/00_*.md`: bagaimana fitur dibentuk dan mengapa tidak ada *leakage*. Bagian ini paling sering ditanyakan.
-3. `notebooks/02_*.md`: metode utama. Perhatikan alasan target anomali dan `endspan` 528.
-4. `notebooks/07_*.md`: interval conformal dan ACP, inovasi utama.
-5. MD lain (01, 03 sampai 06) sesuai kebutuhan untuk membandingkan model.
-
-## Aturan yang berlaku di semua notebook
-
-- Split kronologis: train 2000 sampai 2019, val 2020 sampai 2022, test 2023 sampai 2025.
-- Prediktor untuk bulan $t$ hanya memakai informasi sampai bulan $t-1$. Klimatologi, ambang P15/P85, dan standarisasi dihitung dari train saja.
-- *Tuning* di val. Test hanya dipakai sekali untuk evaluasi akhir.
-- *Seed* 42. Prediksi dipotong $\ge 0$ dan dinilai dalam mm/bulan.
-
-## Menjalankan ulang
-
-Semua hasil sudah ada di `results/`, jadi notebook tidak perlu dijalankan untuk belajar. Kalau ingin menjalankan ulang, siapkan Python 3.12 dan R 4.5, lalu jalankan dari folder ini:
+Python 3.12 and R 4.5. From this folder:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -93,26 +52,67 @@ python -m pip install -r requirements.txt
 python -m ipykernel install --user --name fp-adl --display-name "Python (fp-adl)"
 ```
 
-Di R, sekali saja:
+In R, once:
 
 ```r
-install.packages(c("earth", "setartree", "tseries", "IRkernel"))
+install.packages(c("earth", "tseries", "IRkernel"))
 IRkernel::installspec()
 ```
 
-Buka notebook dengan Jupyter atau VS Code. Notebook Python memakai kernel `Python (fp-adl)`, sedangkan NB 02 dan 03 memakai kernel R. Notebook R memanggil `.venv/Scripts/python.exe` untuk menghitung metrik, jadi venv harus ada di folder ini. Jalur itu khusus Windows; di macOS atau Linux, ubah `PY` di sel Setup menjadi `.venv/bin/python`.
+The R notebook calls `.venv/Scripts/python.exe` for the metrics. On macOS or Linux change `PY` in its setup cell to `.venv/bin/python`.
 
-Perkiraan waktu di laptop biasa: NB 03 sekitar 20 sampai 30 menit, NB 06 sekitar 10 menit, NB 02 dan NB 07 sekitar 5 menit, dan notebook lain di bawah 5 menit.
-
-NB 00 membaca CHIRPS dari `data_mentah/chirps_jawa_grid_2000_2025.csv`, jadi tidak perlu internet. Skrip `scripts/04_unduh_chirps_jawa.py` hanya diperlukan bila CSV itu ingin diunduh ulang (sekitar 5 menit, butuh paket `rasterio` yang sudah tercantum di `requirements.txt`).
-
-## Keluaran paper
-
-`results/paper/` berisi 7 gambar dan 18 tabel untuk naskah IEEE Access. Semuanya sudah jadi, jadi skrip di bawah hanya perlu dijalankan bila hasil notebook berubah. Jalankan dari folder ini setelah NB 00 sampai NB 07:
+Run order:
 
 ```powershell
-Rscript scripts/05_paper_r_extras.R                          # ±5 menit
-.\.venv\Scripts\python.exe scripts/06_paper_figures_tables.py # ±1 menit
+jupyter nbconvert --to notebook --execute --inplace notebooks/data_preparation.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/baselines.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/st_mars.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/lightgbm.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/conformal_evaluation.ipynb
+Rscript scripts/paper_runtime_sensitivity.R
+python scripts/paper_figures_tables.py
 ```
 
-Skrip R melatih ulang model MARS dan SETAR dengan konfigurasi terbaik dari CSV *tuning* untuk mengukur waktu *fit*, lalu menguji ST-MARS dengan *spatial lag* anomali. Skrip Python membuat semua gambar dan tabel, termasuk analisis baru: statistik deskriptif, VIF, diagnostik residual, uji Kupiec/Christoffersen, koreksi BH untuk DM, dan kompleksitas model. Angka yang dihitung ulang dicek dengan `assert` terhadap keluaran notebook, sehingga skrip berhenti bila ada yang tidak cocok. Daftar tabel/gambar, usulan *caption*, dan temuan tiap analisis ada di `Paper_Structure_IEEE_Access.md` §4.
+The three model notebooks can run in any order after `data_preparation`. `conformal_evaluation` needs all their predictions. `paper_runtime_sensitivity.R` refits the selected MARS models to time them and refits ST-MARS with anomaly spatial lags. `paper_figures_tables.py` writes everything in `results/paper/` and stops on an `assert` if a recomputed number differs from the notebook output.
+
+`scripts/download_chirps.py` rebuilds the CHIRPS CSV from the source rasters. It needs internet access and `rasterio`; the notebooks only read the CSV.
+
+## Where each paper item comes from
+
+All figures except Figure 1 and all tables are written by `scripts/paper_figures_tables.py` from the notebook outputs in `results/tables` and `results/predictions`.
+
+| Paper item | File in `results/paper/` |
+|---|---|
+| Fig. 1 workflow | `figures/methodology_flowchart.drawio` (draw.io source), exported to PNG and PDF |
+| Fig. 2 study area | `figures/study_area_grid` |
+| Fig. 3 Moran's I and MERRA-2 homogeneity | `figures/spatial_dependence_homogeneity` |
+| Fig. 4 test series with ACP-n bands | `figures/test_series_acpn` |
+| Fig. 5 Niño 3.4 response and MSE decomposition | `figures/nino34_effect_mse_decomposition` |
+| Fig. 6 coverage by level, season, ENSO phase, cell group | `figures/conformal_reliability_conditional` |
+| Fig. 7 maps of RMSE, coverage and width change | `figures/spatial_coverage_maps` |
+| Fig. 8 monthly coverage | `figures/monthly_coverage` |
+| Table I descriptive statistics | `tables/descriptive_statistics.csv` |
+| Table III Moran's I and nonlinearity tests | `tables/morans_i_summary.csv`, `tables/linearity_tests.csv` |
+| Table IV ablation | `tables/ablation.csv` |
+| Table V ST-MARS hinge terms | `tables/st_mars_terms.csv` |
+| Table VI point accuracy and DM tests | `tables/benchmark_test.csv` |
+| Table VII residual diagnostics | `tables/residual_diagnostics.csv` |
+| Table VIII interval calibration | `tables/interval_calibration.csv` |
+| Table IX conditional coverage | `tables/conditional_coverage.csv` |
+| Table X ACP-n sensitivity | `tables/acp_gamma_sensitivity.csv`, `tables/acp_scale_sensitivity.csv` |
+
+Table II lists the predictors and has no data file. The remaining CSVs in `results/paper/tables/` hold numbers quoted in the text (VIF, key correlations, homogeneity check, 2015 sensitivity, MSE decomposition, runtime, monthly coverage).
+
+To re-export Figure 1 after editing the diagram with the draw.io desktop command line:
+
+```powershell
+draw.io --export --format png --scale 3 --border 8 -o results/paper/figures/methodology_flowchart.png results/paper/figures/methodology_flowchart.drawio
+draw.io --export --format pdf --crop -o results/paper/figures/methodology_flowchart.pdf results/paper/figures/methodology_flowchart.drawio
+```
+
+## Data sources
+
+- MERRA-2 monthly rainfall and surface meteorology via NASA POWER.
+- Niño 3.4 from NOAA ERSSTv5 and the Dipole Mode Index from HadISST1.1 (NOAA PSL).
+- CHIRPS v2.0 from the Climate Hazards Center, UC Santa Barbara.
+- Natural Earth land polygons (public domain).

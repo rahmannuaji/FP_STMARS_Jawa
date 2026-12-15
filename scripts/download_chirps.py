@@ -1,5 +1,5 @@
 # Unduh CHIRPS v2.0 bulanan (COG, hanya jendela Jawa) lalu rata-ratakan per kotak sel MERRA-2 (0,5 x 0,625 derajat)
-# Pakai dari root proyek: .venv\Scripts\python.exe scripts\04_unduh_chirps_jawa.py
+# Pakai dari root proyek: .venv\Scripts\python.exe scripts\download_chirps.py
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd, rasterio
 from rasterio.windows import from_bounds

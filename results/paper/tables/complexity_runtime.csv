@@ -1,0 +1,9 @@
+model,language,fit_seconds,complexity,complexity_unit,configuration,test_rmse
+Climatology,Python,0.0,528,cell-month means,train 2000–2019 mean,109.49
+Seasonal Naive,Python,0.0,0,none,y_{t-12},143.54
+ST-Ridge,Python,0.02,29,coefficients,"target=raw, alpha=0.01",97.84
+MARS-T,R,0.39,14,basis functions (incl. intercept),"degree=2, target=anom, span=0, nprune=14",103.98
+MARS-TM,R,0.22,20,basis functions (incl. intercept),"degree=1, target=anom, span=528, nprune=20",99.63
+MARS-TMC,R,0.22,20,basis functions (incl. intercept),"degree=1, target=raw, span=528, nprune=20",97.34
+ST-MARS,R,0.3,18,basis functions (incl. intercept),"degree=1, target=anom, span=528, nprune=18",97.13
+LightGBM,Python,0.22,1036,leaves (trees x leaves),"148 trees, 7 leaves, lr=0.1",103.14
