@@ -1,0 +1,6 @@
+model,resid_mean,resid_skewness,resid_excess_kurtosis,jarque_bera,jarque_bera_p,cells_reject_shapiro_bh,cells_reject_ljung_box6_bh,brown_forsythe_levene,brown_forsythe_levene_p
+Climatology,37.8364,1.1028,2.1733,632.7865,0.0,20,1,1.6328,0.0063
+Seasonal Naive,4.7918,0.0565,1.7922,212.8271,0.0,0,2,2.6431,0.0
+ST-Ridge,7.2154,1.3005,3.526,1267.0898,0.0,26,0,2.0442,0.0001
+LightGBM,15.8479,0.9096,2.5124,635.0177,0.0,6,0,1.216,0.161
+ST-MARS,6.9996,1.3173,3.5884,1307.939,0.0,23,0,2.0563,0.0001

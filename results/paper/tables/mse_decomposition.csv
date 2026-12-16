@@ -1,0 +1,4 @@
+model,test_mse,island_wide_mse,local_mse,island_share
+ST-Ridge,9572.036,3659.417,5912.619,0.382
+LightGBM,10638.856,4772.476,5866.38,0.449
+ST-MARS,9433.974,3413.562,6020.412,0.362

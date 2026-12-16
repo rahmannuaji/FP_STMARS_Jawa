@@ -1,0 +1,114 @@
+<mxfile host="drawio" version="24.0.0">
+  <diagram id="workflow" name="Workflow">
+    <mxGraphModel dx="1100" dy="500" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1060" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Column 1: data -->
+        <mxCell id="c1" value="Data (2000–2025)" style="swimlane;startSize=30;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#E9EEF4;strokeColor=#5B6B7F;rounded=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="10" y="10" width="180" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c1a" value="MERRA-2 rainfall and local meteorology&lt;br&gt;44 cells × 312 months" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c1">
+          <mxGeometry x="10" y="45" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c1b" value="Niño 3.4 (ERSSTv5)&lt;br&gt;DMI (HadISST1.1)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c1">
+          <mxGeometry x="10" y="115" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c1c" value="CHIRPS v2.0&lt;br&gt;(homogeneity audit only)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;dashed=1;" vertex="1" parent="c1">
+          <mxGeometry x="10" y="185" width="160" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Column 2: predictors -->
+        <mxCell id="c2" value="Predictors at &lt;i&gt;t&lt;/i&gt; − 1 (28)" style="swimlane;startSize=30;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#E9EEF4;strokeColor=#5B6B7F;rounded=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="10" width="180" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c2a" value="Rainfall lags 1, 2, 3, 12;&lt;br&gt;3-month mean and SD" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c2">
+          <mxGeometry x="10" y="40" width="160" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="c2b" value="T2M, RH2M, PS, wind" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c2">
+          <mxGeometry x="10" y="95" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c2c" value="Niño 3.4 and DMI, lags 1–3" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c2">
+          <mxGeometry x="10" y="145" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c2d" value="Spatial lags &lt;b&gt;W&lt;/b&gt;&lt;i&gt;y&lt;/i&gt;&lt;sub&gt;&lt;i&gt;t&lt;/i&gt;−&lt;i&gt;k&lt;/i&gt;&lt;/sub&gt;, climatology,&lt;br&gt;coordinates, elevation" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c2">
+          <mxGeometry x="10" y="195" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Column 3: point forecasts -->
+        <mxCell id="c3" value="Point forecasts" style="swimlane;startSize=30;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#E9EEF4;strokeColor=#5B6B7F;rounded=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="430" y="10" width="180" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c3a" value="&lt;b&gt;ST-MARS&lt;/b&gt;&lt;br&gt;anomaly target,&lt;br&gt;minspan = endspan = 528" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fillColor=#DCE9F7;strokeColor=#1F5A96;strokeWidth=2;" vertex="1" parent="c3">
+          <mxGeometry x="10" y="45" width="160" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="c3b" value="Ablation:&lt;br&gt;MARS-T → MARS-TM → MARS-TMC" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c3">
+          <mxGeometry x="10" y="125" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c3c" value="Benchmarks: Climatology,&lt;br&gt;Seasonal Naive, ST-Ridge,&lt;br&gt;LightGBM" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c3">
+          <mxGeometry x="10" y="190" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Column 4: intervals -->
+        <mxCell id="c4" value="90% prediction intervals" style="swimlane;startSize=30;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#E9EEF4;strokeColor=#5B6B7F;rounded=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="10" width="180" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c4a" value="Gaussian, ±1.645 &lt;i&gt;σ&lt;/i&gt;&lt;sub&gt;val&lt;/sub&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c4">
+          <mxGeometry x="10" y="40" width="160" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="c4b" value="Split conformal" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c4">
+          <mxGeometry x="10" y="88" width="160" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="c4c" value="ACP, global (&lt;i&gt;γ&lt;/i&gt; = 0.01)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c4">
+          <mxGeometry x="10" y="136" width="160" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="c4d" value="&lt;b&gt;ACP-n&lt;/b&gt;: scores |&lt;i&gt;e&lt;/i&gt;|/&lt;i&gt;σ&lt;/i&gt;&lt;sub&gt;&lt;i&gt;i&lt;/i&gt;&lt;/sub&gt;,&lt;br&gt;&lt;i&gt;σ&lt;/i&gt;&lt;sub&gt;&lt;i&gt;i&lt;/i&gt;&lt;/sub&gt; = training SD of cell &lt;i&gt;i&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fillColor=#DCE9F7;strokeColor=#1F5A96;strokeWidth=2;" vertex="1" parent="c4">
+          <mxGeometry x="10" y="186" width="160" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Column 5: evaluation -->
+        <mxCell id="c5" value="Evaluation (test 2023–2025)" style="swimlane;startSize=30;fontFamily=Times New Roman;fontSize=12;fontStyle=1;fillColor=#E9EEF4;strokeColor=#5B6B7F;rounded=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="850" y="10" width="190" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c5a" value="Point accuracy: RMSE, MAE,&lt;br&gt;Skill Score, DM-HLN with BH" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c5">
+          <mxGeometry x="10" y="45" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c5b" value="Intervals: PICP, MPIW, Winkler,&lt;br&gt;Kupiec, Christoffersen" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c5">
+          <mxGeometry x="10" y="115" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c5c" value="Coverage by season, ENSO&lt;br&gt;phase, cell group and level" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;strokeColor=#8C99A8;" vertex="1" parent="c5">
+          <mxGeometry x="10" y="185" width="170" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Flow arrows -->
+        <mxCell id="e1" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="c1" target="c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="c2" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="c3" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="c4" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Chronological split -->
+        <mxCell id="s0" value="Chronological split" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="10" y="292" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="&lt;b&gt;Train 2001–2019&lt;/b&gt; (&lt;i&gt;n&lt;/i&gt; = 10,032)&lt;br&gt;model fitting; climatology, &lt;i&gt;σ&lt;/i&gt;&lt;sub&gt;&lt;i&gt;i&lt;/i&gt;&lt;/sub&gt;, P15/P85 from 2000–2019" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fillColor=#F2F2F2;strokeColor=#7F7F7F;" vertex="1" parent="1">
+          <mxGeometry x="10" y="315" width="490" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;Validation 2020–2022&lt;/b&gt; (&lt;i&gt;n&lt;/i&gt; = 1,584)&lt;br&gt;tuning, initial conformal scores" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fillColor=#E3E3E3;strokeColor=#7F7F7F;" vertex="1" parent="1">
+          <mxGeometry x="500" y="315" width="270" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;Test 2023–2025&lt;/b&gt; (&lt;i&gt;n&lt;/i&gt; = 1,584)&lt;br&gt;one-step forecasts, online ACP updates" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fillColor=#D0D0D0;strokeColor=#7F7F7F;" vertex="1" parent="1">
+          <mxGeometry x="770" y="315" width="270" height="50" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

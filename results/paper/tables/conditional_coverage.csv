@@ -1,0 +1,33 @@
+method,factor,level,n,picp,mpiw,kupiec_p
+Gaussian,season,DJF,396,0.934,335.398,0.016
+Gaussian,season,JJA,396,0.965,256.337,0.0
+Gaussian,season,MAM,396,0.927,329.652,0.064
+Gaussian,season,SON,396,0.891,293.203,0.574
+Gaussian,enso,El Nino,528,0.949,287.577,0.0
+Gaussian,enso,other,1056,0.92,311.683,0.029
+Gaussian,cells,J09/J13/J16,108,0.787,322.794,0.001
+Gaussian,cells,other 41,1476,0.94,302.247,0.0
+Split CP,season,DJF,396,0.899,302.231,0.947
+Split CP,season,JJA,396,0.949,237.813,0.0
+Split CP,season,MAM,396,0.907,299.845,0.66
+Split CP,season,SON,396,0.864,268.174,0.021
+Split CP,enso,El Nino,528,0.926,262.513,0.037
+Split CP,enso,other,1056,0.894,284.267,0.515
+Split CP,cells,J09/J13/J16,108,0.722,293.026,0.0
+Split CP,cells,other 41,1476,0.918,275.844,0.018
+ACP,season,DJF,396,0.886,293.094,0.375
+ACP,season,JJA,396,0.955,231.325,0.0
+ACP,season,MAM,396,0.899,289.882,0.947
+ACP,season,SON,396,0.854,258.313,0.004
+ACP,enso,El Nino,528,0.917,250.997,0.19
+ACP,enso,other,1056,0.889,276.732,0.25
+ACP,cells,J09/J13/J16,108,0.75,315.973,0.0
+ACP,cells,other 41,1476,0.909,264.654,0.231
+ACP-n,season,DJF,396,0.869,291.281,0.046
+ACP-n,season,JJA,396,0.955,231.151,0.0
+ACP-n,season,MAM,396,0.896,291.22,0.816
+ACP-n,season,SON,396,0.876,257.534,0.127
+ACP-n,enso,El Nino,528,0.92,252.071,0.105
+ACP-n,enso,other,1056,0.888,275.659,0.211
+ACP-n,cells,J09/J13/J16,108,0.843,364.166,0.064
+ACP-n,cells,other 41,1476,0.903,260.745,0.688
